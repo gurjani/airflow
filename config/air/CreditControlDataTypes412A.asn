@@ -1,0 +1,1045 @@
+-- **********************************************************************
+-- ASN.1 Formal Description
+
+CreditControlDataTypes412A
+{
+iso(1) 
+member-body(2) 
+bsi(826) 
+disc(0)
+ericsson(1249) 
+mobileDomain (0) 
+charging (5)
+creditControlDataTypes (1) 
+asn1Module (0)
+}
+
+DEFINITIONS IMPLICIT TAGS ::=
+
+BEGIN
+
+EXPORTS SDPCreditControlRecord, UsedServiceUnits, ContextParameter;
+
+---------------------------------------------------------------
+--
+--  CREDIT CONTROL RECORD
+--
+---------------------------------------------------------------
+
+SDPCreditControlRecord ::= CHOICE
+{
+  creditControlRecord      [0] CreditControlRecord
+}
+
+CreditControlRecord ::= SEQUENCE
+{
+  serviceIdentifier            [1]  Unsigned32,
+  usedServiceUnits             [2]  UsedServiceUnits OPTIONAL,
+  eventTime                    [3]  TimeStamp,
+  triggerTime                  [4]  TimeStamp,
+  serviceScenario              [5]  ServiceScenario,
+  serviceExtension             [6]  ServiceExtension OPTIONAL,
+  roamingPosition              [7]  RoamingPosition OPTIONAL,
+  
+  tariffInfo                   [8]  SEQUENCE OF SelectionTreeParameter OPTIONAL,
+  cCAccountData                [9]  CCAccountData,
+  chargingContextSpecific      [10] SEQUENCE OF ContextParameter OPTIONAL,
+  treeDefinedFields            [11] SEQUENCE OF TreeDefinedField OPTIONAL,
+  bonusAdjustment              [12] BonusAdjustment OPTIONAL,
+  serviceSetupResult           [13] ServiceSetupResult OPTIONAL,
+  terminationCause             [14] TerminationCause OPTIONAL,
+  ratedUnits                      [15] RatedUnits OPTIONAL,
+  individualPriceFactorHistory [16] SEQUENCE OF IndividualPriceFactorHistory OPTIONAL,
+  periodicAccountMgmtData      [17] PeriodicAccountMgmtData OPTIONAL,
+  providerCreditControlRecord  [18] SEQUENCE OF ProviderCreditControlRecord OPTIONAL,
+  -- PC:10739
+  chargingContextOutputFields  [19] SEQUENCE OF ServiceOutputField OPTIONAL,
+  -- PC:10739 end
+  appliedProductFees           [20] AppliedProductFees OPTIONAL,
+  -- PC:11729
+  daylightSavingTime           [21] DaylightSavingTime OPTIONAL,
+  -- PC:11729 end
+  -- PC:12961
+  additionalServiceInformationFields [22] SEQUENCE OF AdditionalServiceInformationField OPTIONAL,
+  -- PC:12961 end
+  -- PC:14696
+  requestType                  [23] RequestType OPTIONAL,
+  -- PC:14696 end
+  -- PC:15193
+  providerLookupFailed         [24] BOOLEAN OPTIONAL
+  -- PC:15193 end
+}
+
+--------------------------------------------------------------
+--
+--  CREDIT CONTROL DATA TYPES
+--
+--------------------------------------------------------------
+AccountFlags ::= IA5String (SIZE (8))
+
+AccountGroupID ::= INTEGER (0..2147483647)
+
+AccountSpecifiedConsumption ::= CHOICE
+{
+  dedicatedAccountSpecifiedConsumption [0] DedicatedAccountSpecifiedConsumption,
+  mainAccountSpecifiedConsumption      [1] MainAccountSpecifiedConsumption,
+  specifiedConsumptionNoCost           [2] SpecifiedConsumptionNoCost
+}
+
+AccountUnitType ::= ENUMERATED 
+{
+  time(0),
+  money(1),
+  totalOctets(2),
+  inputOctets(3),
+  outputOctets(4),
+  serviceSpecificUnits(5),
+  volume(6)
+}
+
+Accumulator ::= SEQUENCE
+{
+  accumulatorID               [0] AccumulatorID,
+  accumulatorBefore           [1] Integer32 OPTIONAL,
+  accumulatorChange           [2] Integer32,
+  accumulatorAfter            [3] Integer32,
+  accumulatorBeforeSession    [4] Integer32 OPTIONAL
+}
+
+AccumulatorID ::= INTEGER (1..2147483647)
+
+Accumulators ::= SEQUENCE (SIZE (1..255)) OF Accumulator
+
+AccumulatorSpecifiedConsumptions ::= SEQUENCE OF AccumulatorSpecifiedConsumption
+
+AccumulatorSpecifiedConsumption ::= SEQUENCE
+{
+  accumulatorID       [0] AccumulatorID,
+  accumulatorChange   [1] Integer32 OPTIONAL
+}
+
+-- PC:12961
+AdditionalServiceInformationField ::= SEQUENCE
+{
+  parameterType   [0] UTF8String,
+  parameterName   [1] UTF8String,
+  parameterValue  [2] EXPLICIT AdditionalServiceInformationType
+}
+
+AdditionalServiceInformationType ::= CHOICE
+{
+  unsigned64     [0] Unsigned64,
+  decimalNumber  [1] FloatingDecimal,
+  string         [2] UTF8String,
+  ipAddress      [3] UTF8String,
+  money          [4] MonetaryUnits,
+  boolean        [5] BOOLEAN
+}
+-- PC:12961 end
+
+AddressString ::= OCTET STRING (SIZE (1..20))
+
+AppliedProductFee ::= SEQUENCE
+{
+  offerID                     [0] OfferID,
+  productID                   [1] ProductID,
+  productFee                  [2] MonetaryUnits OPTIONAL,
+  accountValueChange          [3] MonetaryUnits OPTIONAL,
+  accountValueAfter           [4] MonetaryUnits OPTIONAL,
+  productFeeDedicatedAccounts [5] ProductFeeDedicatedAccounts OPTIONAL,
+  productFeeUsageCounters     [6] ProductFeeUsageCounters OPTIONAL,
+  -- PC:15131
+  externalProductID           [7] ExternalProductID OPTIONAL,
+  -- PC:15131 end
+  productOfferingName         [8] ProductOfferingName OPTIONAL,
+  fullPeriodFee 	      [9] MonetaryUnits OPTIONAL,
+  productFeeDiscountFactor    [10] Percent OPTIONAL
+}
+
+AppliedProductFees ::= SEQUENCE OF AppliedProductFee
+
+BonusAdjustment ::= SEQUENCE
+{
+  accountValueBefore          [0]  MonetaryUnits OPTIONAL,
+  accountValueAfter           [1]  MonetaryUnits OPTIONAL,
+  bonusAmount                 [2]  MonetaryUnits OPTIONAL,
+  accumulators                [3]  Accumulators OPTIONAL,
+  dedicatedAccounts           [4]  DedicatedAccounts OPTIONAL,
+  lifeCycleInformation        [5]  LifeCycleInformation OPTIONAL,
+  -- PC
+  aggregatedValueBefore       [6]  MonetaryUnits OPTIONAL,
+  aggregatedValueAfter        [7]  MonetaryUnits OPTIONAL,
+  -- end PC
+  bonusOffers                 [8] SEQUENCE OF BonusOffer OPTIONAL
+}
+
+BonusOffer ::= SEQUENCE
+{
+   offerID                      [0] OfferID,
+   offerExpiryDateBefore        [1] Date OPTIONAL,
+   offerExpiryDateAfter         [2] Date OPTIONAL,
+   offerStartDateBefore         [3] Date OPTIONAL,
+   offerStartDateAfter          [4] Date OPTIONAL,
+   offerType                    [5] OfferType OPTIONAL,
+   productOfferingName          [6] ProductOfferingName OPTIONAL
+}
+
+CCAccountData ::= SEQUENCE
+{
+  servedAccount               [0]  AddressString,
+  serviceClassID              [1]  ServiceClassID,
+  accountGroupID              [2]  AccountGroupID,
+  accountValueBefore          [3]  MonetaryUnits OPTIONAL,
+  accountValueAfter           [4]  MonetaryUnits OPTIONAL,
+  communityInformation        [5]  CommunityInformation OPTIONAL,
+  accumulators                [6]  Accumulators OPTIONAL,
+  dedicatedAccounts           [7]  DedicatedAccounts OPTIONAL,
+  familyAndFriendsID          [8]  FamilyAndFriendsID OPTIONAL,
+  familyAndFriendsNo          [9]  AddressString OPTIONAL,
+  serviceOfferings            [10] Unsigned32,
+  accumulatedCost             [11] MonetaryUnits OPTIONAL,
+  accountValueUsed            [12] MonetaryUnits OPTIONAL,
+  accountValueDeducted        [13] MonetaryUnits,
+  -- PC
+  aggregatedValueBefore       [14] MonetaryUnits OPTIONAL,
+  aggregatedValueAfter        [15] MonetaryUnits OPTIONAL,
+  -- end PC
+  accumulatedUnits            [16] Integer64 OPTIONAL,
+  accountUnitsUsed            [17] Integer64 OPTIONAL,
+  accountUnitsDeducted        [18] Integer64 OPTIONAL,
+  specifiedConsumptions       [19] SpecifiedConsumptions OPTIONAL,
+  usedOffers                  [20] UsedOffers OPTIONAL,
+  usageCounters               [21] SEQUENCE OF UsageCounter OPTIONAL,
+  providersFamilyAndFriendsID [22] FamilyAndFriendsID OPTIONAL,
+  -- PC:10276
+  usedOffersAdditionalInfo    [23] UsedOffersAdditionalInfo OPTIONAL,
+  -- PC:10276 end
+  -- PC:11275
+  accountHomeTimeZone         [24] TimeZone OPTIONAL,
+  -- PC:11275 end
+  -- PC:13898
+  accountValueChange          [25] MonetaryUnits OPTIONAL,
+  -- PC:13898 end
+  -- PC:14906
+  accountStateSequenceNumber  [26] Unsigned63 OPTIONAL,
+  -- PC:14906 end
+  -- PC:14949
+  providerNumber              [27] AddressString OPTIONAL
+  -- PC:14949 end
+ 
+
+}
+
+CommunityID ::= INTEGER (1..9999999)
+
+CommunityIDs ::= SEQUENCE
+{
+  communityID1 [0] CommunityID OPTIONAL,
+  communityID2 [1] CommunityID OPTIONAL,
+  communityID3 [2] CommunityID OPTIONAL
+}
+
+CommunityInformation ::= SEQUENCE
+{
+  selectedCommunityID         [0] CommunityID OPTIONAL,
+  servedCommunityIDs          [1] CommunityIDs OPTIONAL,
+  nonServedCommunityIDs       [2] CommunityIDs OPTIONAL,
+  nonServedCommunityIDNA      [3] BOOLEAN OPTIONAL,
+  nonServedCommunityNo        [4] AddressString OPTIONAL
+}
+
+ContextParameter ::= SEQUENCE
+{
+  parameterID       [0] Integer64,
+  parameterValue    [1] EXPLICIT ContextParameterValueType
+}
+
+ContextParameterValueType ::= CHOICE
+{
+  boolean           [0]  BOOLEAN,
+  integer32         [1]  Integer32,
+  integer64         [2]  Integer64,
+  unsigned32        [3]  Unsigned32,
+  unsigned64        [4]  Unsigned64,
+  addressString     [5]  AddressString,
+  octetString       [6]  OCTET STRING,
+  string            [7]  UTF8String,
+  time              [8]  Time,
+  partyInformation  [9]  EXPLICIT PartyInformation,
+  -- PC:09750
+  group             [10] Group1,
+  partyInformations [11] PartyInformations,
+  strings           [12] Strings,
+  groups            [13] Groups1,
+  -- PC:09750 end
+  --PC:10699  
+  monetaryUnits     [14] MonetaryUnits,
+  --PC:10699 end 
+  -- PC:15940
+  integer32Set     [15] Integer32Set,
+  integer64Set     [16] Integer64Set,
+  unsigned32Set    [17] Unsigned32Set,
+  unsigned64Set    [18] Unsigned64Set
+  -- PC:15940 end
+}
+
+Group1 ::= SEQUENCE OF ContextParameter1
+Groups1 ::= SEQUENCE OF Group1
+ 
+----------------------------------------------------------------------------------------------------------
+ 
+ContextParameter1 ::= SEQUENCE
+{
+        parameterID              [0] Integer64,
+        parameterValue           [1] EXPLICIT  ContextParameterValueType1
+}
+ContextParameterValueType1 ::= CHOICE
+{
+        boolean                  [0] BOOLEAN,
+        integer32                [1] Integer32,
+        integer64                [2] Integer64,
+        unsigned32               [3] Unsigned32,
+        unsigned64               [4] Unsigned64,
+        addressString            [5] AddressString,
+        octetString              [6] OCTET STRING,
+        string                   [7] UTF8String,
+        time                     [8] Time,
+        partyInformation         [9] EXPLICIT PartyInformation,
+        -- PC:09750
+        group                    [10] Group2,
+        partyInformations        [11] PartyInformations,
+        strings                  [12] Strings,
+        groups                   [13] Groups2,
+	    -- PC:09750 end
+        --PC:10699
+        monetaryUnits            [14] MonetaryUnits,
+        --PC:10699 end
+		-- PC:15940
+	    integer32Set             [15] Integer32Set,
+	    integer64Set     		 [16] Integer64Set,
+	    unsigned32Set    		 [17] Unsigned32Set,
+	    unsigned64Set    		 [18] Unsigned64Set
+        -- PC:15940 end
+}
+Group2 ::= SEQUENCE OF ContextParameter2
+Groups2 ::= SEQUENCE OF Group2
+ 
+----------------------------------------------------------------------------------------------------------
+ 
+ContextParameter2 ::= SEQUENCE
+{
+        parameterID              [0] Integer64,
+        parameterValue           [1] EXPLICIT ContextParameterValueType2
+}
+ContextParameterValueType2 ::= CHOICE
+{
+        boolean                  [0] BOOLEAN,
+        integer32                [1] Integer32,
+        integer64                [2] Integer64,
+        unsigned32               [3] Unsigned32,
+        unsigned64               [4] Unsigned64,
+        addressString            [5] AddressString,
+        octetString              [6] OCTET STRING,
+        string                   [7] UTF8String,
+        time                     [8] Time,
+        partyInformation         [9] EXPLICIT PartyInformation,
+        -- PC:09750
+        group                    [10] Group3,
+        partyInformations        [11] PartyInformations,
+        strings                  [12] Strings,
+        groups                   [13] Groups3,
+	    -- PC:09750 end
+        --PC:10699
+        monetaryUnits            [14] MonetaryUnits,
+        --PC:10699 end
+		-- PC:15940
+	    integer32Set             [15] Integer32Set,
+	    integer64Set     		 [16] Integer64Set,
+	    unsigned32Set    		 [17] Unsigned32Set,
+	    unsigned64Set    		 [18] Unsigned64Set
+        -- PC:15940 end
+}
+Group3 ::= SEQUENCE OF ContextParameter3
+Groups3 ::= SEQUENCE OF Group3
+ 
+----------------------------------------------------------------------------------------------------------
+ 
+ContextParameter3 ::= SEQUENCE
+{
+        parameterID              [0] Integer64,
+        parameterValue               [1] EXPLICIT ContextParameterValueType3
+}
+ContextParameterValueType3 ::= CHOICE
+{
+        boolean                  [0] BOOLEAN,
+        integer32                [1] Integer32,
+        integer64                [2] Integer64,
+        unsigned32               [3] Unsigned32,
+        unsigned64               [4] Unsigned64,
+        addressString            [5] AddressString,
+        octetString              [6] OCTET STRING,
+        string                   [7] UTF8String,
+        time                     [8] Time,
+        partyInformation         [9] EXPLICIT PartyInformation,
+        -- PC:09750
+        group                    [10] Group4,
+        partyInformations        [11] PartyInformations,
+        strings                  [12] Strings,
+        groups                   [13] Groups4,
+		-- PC:09750 end
+        --PC:10699
+        monetaryUnits            [14] MonetaryUnits,
+        --PC:10699 end
+		-- PC:15940
+	    integer32Set             [15] Integer32Set,
+	    integer64Set     		 [16] Integer64Set,
+	    unsigned32Set    		 [17] Unsigned32Set,
+	    unsigned64Set    		 [18] Unsigned64Set
+        -- PC:15940 end
+}
+Group4 ::= SEQUENCE OF ContextParameter4
+Groups4 ::= SEQUENCE OF Group4
+ 
+ 
+----------------------------------------------------------------------------------------------------------
+ 
+ContextParameter4 ::= SEQUENCE
+{
+        parameterID              [0] Integer64,
+        parameterValue           [1] EXPLICIT ContextParameterValueType4
+}
+ContextParameterValueType4 ::= CHOICE
+{
+        boolean                  [0] BOOLEAN,
+        integer32                [1] Integer32,
+        integer64                [2] Integer64,
+        unsigned32               [3] Unsigned32,
+        unsigned64               [4] Unsigned64,
+        addressString            [5] AddressString,
+        octetString              [6] OCTET STRING,
+        string                   [7] UTF8String,
+        time                     [8] Time,
+        partyInformation         [9] EXPLICIT PartyInformation,
+        -- PC:09750
+        group                    [10] Group5,
+        partyInformations        [11] PartyInformations,
+        strings                  [12] Strings,
+        groups                   [13] Groups5,
+		-- PC:09750 end
+        --PC:10699
+        monetaryUnits            [14] MonetaryUnits,
+        --PC:10699 end
+		-- PC:15940
+	    integer32Set             [15] Integer32Set,
+	    integer64Set     		 [16] Integer64Set,
+	    unsigned32Set    		 [17] Unsigned32Set,
+	    unsigned64Set    		 [18] Unsigned64Set
+        -- PC:15940 end
+}
+Group5 ::= SEQUENCE OF ContextParameter5
+Groups5 ::= SEQUENCE OF Group5
+----------------------------------------------------------------------------------------------------------
+ 
+ContextParameter5 ::= SEQUENCE
+{
+        parameterID              [0] Integer64,
+        parameterValue           [1] EXPLICIT ContextParameterValueType5
+}
+ContextParameterValueType5 ::= CHOICE
+{
+        boolean                  [0] BOOLEAN,
+        integer32                [1] Integer32,
+        integer64                [2] Integer64,
+        unsigned32               [3] Unsigned32,
+        unsigned64               [4] Unsigned64,
+        addressString            [5] AddressString,
+        octetString              [6] OCTET STRING,
+        string                   [7] UTF8String,
+        time                     [8] Time,
+        partyInformation         [9] EXPLICIT  PartyInformation,
+        -- PC:09750
+        group                    [10] Group6,
+        partyInformations        [11] PartyInformations,
+        strings                  [12] Strings,
+        groups                   [13] Groups6,
+		-- PC:09750 end
+        --PC:10699
+        monetaryUnits            [14] MonetaryUnits,
+        --PC:10699 end
+		-- PC:15940
+	    integer32Set             [15] Integer32Set,
+	    integer64Set     		 [16] Integer64Set,
+	    unsigned32Set    		 [17] Unsigned32Set,
+	    unsigned64Set    		 [18] Unsigned64Set
+        -- PC:15940 end
+}
+Group6 ::= SEQUENCE OF ContextParameter6
+Groups6 ::= SEQUENCE OF Group6
+ 
+----------------------------------------------------------------------------------------------------------
+ 
+ContextParameter6 ::= SEQUENCE
+{
+        parameterID              [0] Integer64,
+        parameterValue           [1] EXPLICIT ContextParameterValueType6
+}
+ContextParameterValueType6 ::= CHOICE
+{
+        boolean               	 [0] BOOLEAN,
+        integer32             	 [1] Integer32,
+        integer64             	 [2] Integer64,
+        unsigned32            	 [3] Unsigned32,
+        unsigned64            	 [4] Unsigned64,
+        addressString            [5] AddressString,
+        octetString              [6] OCTET STRING,
+        string                   [7] UTF8String,
+        time                     [8] Time,
+        partyInformation         [9] EXPLICIT PartyInformation,
+        -- PC:09750
+        --group                  [10] Group7,
+        partyInformations        [11] PartyInformations,
+        strings                  [12] Strings,
+        --groups                 [13] Groups7
+	    -- PC:09750 end
+        --PC:10699
+        monetaryUnits            [14] MonetaryUnits,
+        --PC:10699 end
+		-- PC:15940
+	    integer32Set             [15] Integer32Set,
+	    integer64Set     		 [16] Integer64Set,
+	    unsigned32Set    		 [17] Unsigned32Set,
+	    unsigned64Set    		 [18] Unsigned64Set
+        -- PC:15940 end
+}
+ 
+--Group7 ::= SEQUENCE OF ContextParameter7
+--Groups7 ::= SEQUENCE OF Group7
+
+
+Date ::= IA5String (SIZE (8))
+
+-- PC:11729
+DaylightSavingTime ::= ENUMERATED
+{
+  noDaylightSavingTimeApplied (0),
+  oneHourDaylightSavingTimeApplied (1),
+  twoHourDaylightSavingTimeApplied (2)
+}
+-- PC:11729 end
+
+DedicatedAccountSpecifiedConsumption ::= SEQUENCE
+{
+  dedicatedAccountID            [0] DedicatedAccountID,
+  dedicatedAccountRatedUnits    [1] ServiceUnits OPTIONAL,
+  dedicatedAccountDeducted      [2] MonetaryUnits,
+  productID                     [3] ProductID OPTIONAL,
+  -- PC:15131
+  externalProductID             [4] ExternalProductID OPTIONAL,
+  -- PC:15131 end
+  dedicatedAccountDeductedUnits [5] Integer64 OPTIONAL
+}
+
+DedicatedAccount ::= SEQUENCE
+{
+  dedicatedAccountID          [0] DedicatedAccountID,
+  dedicatedAccountValueBefore [1] MonetaryUnits OPTIONAL,
+  dedicatedAccountValueAfter  [2] MonetaryUnits OPTIONAL,
+  dedicatedAccountChange      [3] MonetaryUnits OPTIONAL,
+  dedicatedAccountCampaignID  [4] DedicatedAccountCampaignID OPTIONAL,
+  accountExpiryDateBefore     [5] Date OPTIONAL,
+  accountExpiryDateAfter      [6] Date OPTIONAL,
+  accountStartDateBefore      [7] Date OPTIONAL,
+  accountStartDateAfter       [8] Date OPTIONAL,
+  -- PC
+  realMoney                   [9] BOOLEAN OPTIONAL,
+  -- end PC
+  offerID                     [10] OfferID OPTIONAL,
+  dedicatedAccountUnitsBefore [11] Unsigned64 OPTIONAL,
+  dedicatedAccountUnitsAfter  [12] Unsigned64 OPTIONAL,
+  dedicatedAccountUnitsChange [13] Integer64 OPTIONAL,
+  accountUnitType             [14] AccountUnitType OPTIONAL,
+  subDedicatedAccounts        [15] SubDedicatedAccounts OPTIONAL,
+  productID                   [16] ProductID OPTIONAL,
+  -- PC:10276
+  offerExpiryDate             [17] Date OPTIONAL,
+  offerStartDate              [18] Date OPTIONAL,
+  -- PC:10276 end
+  -- PC:15131
+  externalProductID           [19] ExternalProductID OPTIONAL
+  -- PC:15131 end
+}
+
+DedicatedAccountID ::= INTEGER (1..2147483647)
+
+DedicatedAccountCampaignID ::= INTEGER (0..99999999)
+
+DedicatedAccounts ::= SEQUENCE (SIZE (1..255)) OF DedicatedAccount
+
+-- PC:15131
+ExternalProductID ::= IA5String (SIZE(1..55))
+-- PC:15131 end
+
+FamilyAndFriendsID ::= INTEGER (1..65535)
+
+FloatingDecimal ::= SEQUENCE
+{
+   digits           [0] Integer64,
+   decimals         [1] Integer32
+}
+
+-- PC:09750
+Group ::= SEQUENCE OF ContextParameter
+
+Groups ::= SEQUENCE OF Group
+-- PC:09750 end
+
+IndividualPriceFactorHistory ::= SEQUENCE
+{
+  individualPriceFactor  [0] Percent,
+  units                  [1] ServiceUnits
+}
+
+Integer8 ::= INTEGER (-128..127)
+
+Integer32 ::= INTEGER (-2147483648..2147483647)
+
+-- PC:15940
+Integer32Set ::= SEQUENCE OF Integer32
+-- PC:15940 end
+
+Integer64 ::= INTEGER (-9223372036854775808..9223372036854775807)
+
+-- PC:15940
+Integer64Set ::= SEQUENCE OF Integer64
+-- PC:15940 end
+
+LifeCycleInformation ::= SEQUENCE
+{
+  supervisionExpDateBefore    [0] Date OPTIONAL,
+  supervisionExpDateAfter     [1] Date OPTIONAL,
+  creditClearancePeriodBefore [2] Period OPTIONAL,
+  creditClearancePeriodAfter  [3] Period OPTIONAL,
+  servFeeExpDateBefore        [4] Date OPTIONAL,
+  servFeeExpDateAfter         [5] Date OPTIONAL,
+  serviceRemovalPeriodBefore  [6] Period OPTIONAL,
+  serviceRemovalPeriodAfter   [7] Period OPTIONAL,
+  accountFlagsBefore          [8] AccountFlags OPTIONAL,
+  accountFlagsAfter           [9] AccountFlags OPTIONAL
+}
+
+MainAccountSpecifiedConsumption ::= SEQUENCE
+{
+  mainAccountRatedUnits            [1] ServiceUnits OPTIONAL,
+  mainAccountDeducted              [2] MonetaryUnits
+}
+
+MonetaryUnits ::= SEQUENCE
+{
+  amount       [0] Integer64,
+  decimals     [1] Integer32,
+  currency     [2] Unsigned32
+}
+
+-- PMR939:6 US16
+OfferAttributes ::= SEQUENCE OF OfferAttribute
+
+OfferAttribute ::= SEQUENCE
+{
+   attributeName         [0] UTF8String,
+   attributeValueString  [1] UTF8String OPTIONAL
+}
+-- PMR939:6 US16 end
+OfferID ::= INTEGER (1..2147483647)
+
+OfferType ::= ENUMERATED
+{
+   account (0),
+   multiUserIdentification (1)
+}
+
+PamPeriod ::= IA5String (SIZE (1..30))
+
+PartyInformation ::= CHOICE
+{
+  msisdn       [0] AddressString,
+  imsi         [1] AddressString,
+  sipUri       [2] UTF8String,
+  nai          [3] UTF8String
+}
+
+-- PC:09750
+PartyInformations ::= SEQUENCE OF PartyInformation
+-- PC:09759 end
+
+Percent ::= IA5String (SIZE (1..10))
+
+Period ::= INTEGER (0..1023)
+
+PeriodicAccountMgmtData ::= SEQUENCE
+{
+  pamServiceID     [0] Integer32,
+  pamClassID       [1] Integer32,
+  scheduleID       [2] Integer32,
+  currentPamPeriod [3] PamPeriod
+}
+
+-- PMR904:1
+PriceFactor ::= SEQUENCE
+{
+  priceFactor                  [0] Percent OPTIONAL,
+  units                        [1] ServiceUnits OPTIONAL
+}
+-- PMR904:1 end
+-- PMR998
+ProductFeeDedicatedAccount ::= SEQUENCE
+{
+  dedicatedAccountID         [0] DedicatedAccountID,
+  dedicatedAccountChange     [1] MonetaryUnits OPTIONAL,
+  dedicatedAccountValueAfter [2] MonetaryUnits OPTIONAL,
+  dedicatedAccountCampaignID [3] DedicatedAccountCampaignID OPTIONAL
+}
+
+ProductFeeDedicatedAccounts ::= SEQUENCE OF ProductFeeDedicatedAccount
+
+ProductFeeUsageCounter ::= SEQUENCE
+{
+  usageCounterID          [0] UsageCounterID,
+  usageCounterChange      [1] EXPLICIT UsageCounterType OPTIONAL,
+  usageCounterValueAfter  [2] EXPLICIT UsageCounterType OPTIONAL
+}
+
+ProductFeeUsageCounters ::= SEQUENCE OF  ProductFeeUsageCounter
+-- PMR998 end
+ProductID ::= INTEGER (1..2147483647)
+-- PMR1487:1
+ProductOfferingName ::= IA5String (SIZE (1..128))
+-- PMR1487:1 end
+
+ProviderCCAccountData ::= SEQUENCE
+{
+  providerAccount             [0]  AddressString,
+  providerServiceClassID      [1]  ServiceClassID,
+  accountGroupID              [2]  AccountGroupID,
+  dedicatedAccounts           [3]  DedicatedAccounts OPTIONAL,
+  familyAndFriendsID          [4]  FamilyAndFriendsID OPTIONAL,
+  familyAndFriendsNo          [5]  AddressString OPTIONAL,
+  accumulatedCost             [6]  MonetaryUnits OPTIONAL,
+  accountValueUsed            [7]  MonetaryUnits OPTIONAL,
+  accountValueDeducted        [8]  MonetaryUnits,
+  accumulatedUnits            [9]  Integer64 OPTIONAL,
+  accountUnitsDeducted        [11] Integer64 OPTIONAL,
+  specifiedConsumptions       [12] SpecifiedConsumptions OPTIONAL,
+  usageCounters               [13] SEQUENCE OF UsageCounter OPTIONAL,
+  providersFamilyAndFriendsID [14] FamilyAndFriendsID OPTIONAL
+}
+
+ProviderCreditControlRecord ::= SEQUENCE
+{
+   providerCCAccountData       [1] ProviderCCAccountData,
+   providerRatedUnits          [2] RatedUnits OPTIONAL,
+   providerPAMData             [3] PeriodicAccountMgmtData OPTIONAL
+}
+
+Qualifier ::= INTEGER (0..4294967295)
+
+RatedUnits ::= SEQUENCE
+{
+  debitUnits                 [0] RatedUnitsValues OPTIONAL,
+  creditUnits                [1] RatedUnitsValues OPTIONAL,
+  freeUnits                  [2] RatedUnitsValues OPTIONAL
+}
+
+RatedUnitsValues ::= SEQUENCE
+{
+  ratedTimeUnits            [0] Unsigned32 OPTIONAL,
+  ratedTotalOctetsUnits     [1] Unsigned64 OPTIONAL,
+  ratedUplinkOctetsUnits    [2] Unsigned64 OPTIONAL,
+  ratedDownlinkOctetsUnits  [3] Unsigned64 OPTIONAL,
+  ratedServiceSpecificUnits [4] Unsigned64 OPTIONAL
+}
+
+-- PC:14696
+RequestType ::= ENUMERATED
+{
+  first                 (0),
+  intermediate          (1),
+  final                 (2),
+  postProcessed         (3),
+  directDebit           (4),
+  refund                (5)
+}
+-- PC:14696 end
+
+RoamingPosition ::= ENUMERATED
+{
+  insideHPLMN(0),
+  outsideHPLMN(1)
+}
+
+SelectionTreeParameter ::= SEQUENCE
+{
+  selectionTreeID       [0] UTF8String,
+  selectionTreeVersion  [1] UTF8String,
+  selectionTreeType     [2] SelectionTreeType
+}
+
+SelectionTreeType ::= ENUMERATED
+{
+  rating(0),
+  bonus(1),
+  selection(2),
+  dedicatedAccount(3),
+  communityCharging(4),
+  numberNormalization(5),
+  ussdTextMessage(6),
+  accountManagement(7),
+  preAnalysis(8),
+  periodicAccountManagement(9)
+}
+
+SelectionTreeQualifiers ::= SEQUENCE OF Qualifier
+
+ServiceClassID ::= INTEGER (0..9999)
+
+ServiceExtension ::= ENUMERATED
+{
+  ussdCallback(0),
+  capV1Roaming(1)
+}
+
+-- PC:10739 
+ServiceOutputField ::= SEQUENCE
+{
+  parameterID       [0] Unsigned32,
+  parameterValue    [1] EXPLICIT ServiceOutputFieldType,
+  parameterName     [2] UTF8String OPTIONAL
+}
+
+ServiceOutputFieldType ::= CHOICE
+{
+  integer64   [0] Integer64,
+  string      [1] UTF8String,
+  octetString [2] OCTET STRING
+  }
+-- PC:10739 end
+
+ServiceScenario ::= ENUMERATED
+{
+  mobileOriginating(0),
+  mobileForwarding(1),
+  mobileTerminating(2)
+}
+
+ServiceSetupResult ::= ENUMERATED
+{
+  successfulReleasedByService(0),
+  successfulDisconnectedByCallingParty(1),
+  successfulDisconnectByCalledParty(2),
+  successfulTollfree(3),
+  nonSuccessfulCalledPartyRouteSelectFailure(4),
+  nonSuccessfulCalledPartyBusy(5),
+  nonSuccessfulCalledPartyNotReachable(6),
+  nonSuccessfulCalledPartyNoAnswer(7),
+  nonSuccessfulCallingPartyAbandon(8),
+  nonSuccessfulOtherReason(14),
+-- PC:09548
+  callForwardingChargingCancelled(15)
+-- PC:09548 end
+ }
+
+ServiceUnits ::= SEQUENCE
+{
+  timeUnit            [1] Unsigned32 OPTIONAL,
+  moneyUnit           [2] MonetaryUnits OPTIONAL,
+  totalOctetsUnit     [3] Unsigned64 OPTIONAL,
+  uplinkOctetsUnit    [4] Unsigned64 OPTIONAL,
+  downlinkOctetsUnit  [5] Unsigned64 OPTIONAL,
+  serviceSpecificUnit [6] Unsigned64 OPTIONAL
+}
+
+SpecifiedConsumption ::= SEQUENCE
+{
+  selectionTreeQualifiers         [0] SelectionTreeQualifiers OPTIONAL,
+  specifiedConsumptionAccounts    [1] SpecifiedConsumptionAccounts,
+  offerID                         [2] OfferID OPTIONAL,
+  individualPriceFactorAtUnit     [3] IndividualPriceFactorHistory OPTIONAL,
+  terminationAtUnit               [4] ServiceUnits OPTIONAL,
+  eligibleOfferAtUnit             [5] ServiceUnits OPTIONAL,
+  offerProviderID                 [6] AddressString OPTIONAL,
+  productID                       [7] ProductID OPTIONAL,
+  offerAttributes                 [8] OfferAttributes OPTIONAL,
+  -- Tag 9 reserved
+  priceFactorAtUnit              [10] PriceFactor OPTIONAL,
+  -- PC:15131
+  externalProductID              [11] ExternalProductID OPTIONAL,
+  -- PC:15131 end
+  -- PMR1487:1
+  productOfferingName            [12] ProductOfferingName OPTIONAL
+  -- PMR1487:1 end
+}
+
+SpecifiedConsumptionAccounts ::= SEQUENCE OF SpecifiedConsumptionPerAccount
+
+SpecifiedConsumptionNoCost ::= SEQUENCE
+{
+  providedUnits                     [1] ServiceUnits
+}
+
+SpecifiedConsumptionPerAccount ::= SEQUENCE
+{
+  units                             [1] ServiceUnits,
+  accountSpecifiedConsumption       [2] EXPLICIT AccountSpecifiedConsumption,
+  accumulatorSpecifiedConsumptions  [3] AccumulatorSpecifiedConsumptions OPTIONAL,
+  usageCounterSpecifiedConsumptions [4] UsageCounterSpecifiedConsumptions OPTIONAL
+}
+
+SpecifiedConsumptions ::= SEQUENCE OF SpecifiedConsumption
+
+-- PC:09750 
+Strings ::= SEQUENCE OF UTF8String
+-- PC:09750 end
+
+SubDedicatedAccount ::= SEQUENCE
+{
+  dedicatedAccountID          [0] DedicatedAccountID,
+  dedicatedAccountValueBefore [1] MonetaryUnits OPTIONAL,
+  dedicatedAccountValueAfter  [2] MonetaryUnits OPTIONAL,
+  dedicatedAccountChange      [3] MonetaryUnits OPTIONAL,
+  accountExpiryDateAfter      [4] Date OPTIONAL,
+  accountStartDateAfter       [5] Date OPTIONAL,
+  dedicatedAccountUnitsBefore [6] Unsigned64 OPTIONAL,
+  dedicatedAccountUnitsAfter  [7] Unsigned64 OPTIONAL,
+  dedicatedAccountUnitsChange [8] Integer64 OPTIONAL
+}
+
+SubDedicatedAccounts ::= SEQUENCE OF SubDedicatedAccount
+
+TariffChangeUsage ::= ENUMERATED
+{
+  before(0),
+  after(1),
+  indeterminate(2)
+}
+
+TerminationCause ::= ENUMERATED
+{
+  diameterLogout(1),
+  diameterServiceNotProvided(2),
+  diameterBadAnswer(3),
+  diameterAdministrative(4),
+  diameterLinkBroken(5),
+  diameterAuthExpired(6),
+  diameterUserMoved(7),
+  diameterSessionTimeout(8)
+}
+
+Time ::= SEQUENCE
+{
+  sec      [0] Integer32,
+  tz       [1] Integer8
+}
+
+TimeStamp ::= IA5String (SIZE(19))
+
+-- PC:11275
+TimeZone ::= IA5String (SIZE(1..256))
+-- PC:11275 end
+
+TreeDefinedField ::= SEQUENCE
+{
+  parameterID       [0] UTF8String,
+  parameterValue    [1] EXPLICIT TreeDefinedFieldType
+}
+
+TreeDefinedFieldType ::= CHOICE
+{
+   boolean            [0] BOOLEAN,
+   integer64          [2] Integer64,
+   date               [6] Date,
+   string             [7] UTF8String,
+   floatingDecimalTDF [8] FloatingDecimal,
+   amountTDF          [9] MonetaryUnits
+}
+
+Unsigned32 ::= INTEGER (0..4294967295)
+
+-- PC:15940
+Unsigned32Set ::= SEQUENCE OF Unsigned32
+-- PC:15940 end
+
+-- PC:14906
+Unsigned63 ::= INTEGER (0..9223372036854775807)
+-- PC:14906 end
+
+Unsigned64 ::= INTEGER (0..9223372036854775807)
+
+-- PC:15940
+Unsigned64Set ::= SEQUENCE OF Unsigned64
+-- PC:15940 end
+
+UsageCounter ::= SEQUENCE 
+{
+  usageCounterID                 [0] UsageCounterID,
+  usageCounterValueBefore        [1] EXPLICIT UsageCounterType OPTIONAL,
+  usageCounterValueAfter         [2] EXPLICIT UsageCounterType OPTIONAL,
+  usageCounterChange             [3] EXPLICIT UsageCounterType OPTIONAL,
+  productID                      [4] ProductID OPTIONAL,
+  -- PC:15131
+  externalProductID              [5] ExternalProductID OPTIONAL
+  -- PC:15131 end
+}
+
+UsageCounterID ::= INTEGER (1..2147483647)
+
+UsageCounterSpecifiedConsumptions ::= SEQUENCE OF UsageCounterSpecifiedConsumption
+
+UsageCounterSpecifiedConsumption ::= SEQUENCE
+{
+  usageCounterID       [0] UsageCounterID,
+  usageCounterChange   [1] EXPLICIT UsageCounterType OPTIONAL,
+  productID            [2] ProductID OPTIONAL,
+  -- PC:15131
+  externalProductID    [3] ExternalProductID OPTIONAL
+  -- PC:15131 end
+}
+UsageCounterType ::= CHOICE
+{
+   usageCounterUnit    [0] Integer64,
+   usageCounterMoney   [1] MonetaryUnits
+}
+UsedOffers ::= SEQUENCE OF OfferID
+
+-- PC:10276
+UsedOffersAdditionalInfo ::= SEQUENCE OF UsedOfferAdditionalInfo
+--PC:10276 end
+
+-- PC:10276
+UsedOfferAdditionalInfo ::= SEQUENCE
+{
+   offerID                   [0] OfferID,
+   offerExpiryDate           [1] Date OPTIONAL,
+   offerStartDate            [2] Date OPTIONAL,
+   offerType                 [3] OfferType OPTIONAL,
+   offerDisabled             [4] BOOLEAN OPTIONAL,
+   offerExpiryDateTime       [5] TimeStamp OPTIONAL,
+   offerStartDateTime        [6] TimeStamp OPTIONAL,
+   -- PMR1487:1
+   productOfferingName       [7] ProductOfferingName OPTIONAL
+   -- PMR1487:1 end
+}
+--PC:10276 end
+
+UsedServiceUnits ::= SEQUENCE (SIZE (1..3)) OF UsedServiceUnit
+
+UsedServiceUnit ::= SEQUENCE
+{
+  tariffChangeUsage           [0] TariffChangeUsage OPTIONAL,
+  timeUnit                    [1] Unsigned32 OPTIONAL,
+  moneyUnit                   [2] MonetaryUnits OPTIONAL,
+  totalOctetsUnit             [3] Unsigned64 OPTIONAL,
+  uplinkOctetsUnit            [4] Unsigned64 OPTIONAL,
+  downlinkOctetsUnit          [5] Unsigned64 OPTIONAL,
+  serviceSpecificUnit         [6] Unsigned64 OPTIONAL
+}
+
+END

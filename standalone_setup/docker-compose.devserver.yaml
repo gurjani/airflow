@@ -1,0 +1,388 @@
+# Development Server - Core + worker
+x-airflow-common:
+  &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile.worker
+  environment:
+    &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://tech_airflow_db:Qt5Av1RvXXBBUBZZ02Yk@172.30.128.164:5432/airflow_dev?options=-csearch_path%3Dairflow_dev_metadata
+    AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE: 2
+    AIRFLOW__DATABASE__SQL_ALCHEMY_MAX_OVERFLOW: 5
+    AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_RECYCLE: 1800
+    AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_TIMEOUT: 30
+    AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_PRE_PING: 'true'
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://tech_airflow_db:Qt5Av1RvXXBBUBZZ02Yk@172.30.128.164:5432/airflow_dev?options=-csearch_path%3Dairflow_dev_metadata
+    AIRFLOW__CELERY__BROKER_URL: redis://:@redis-dev:6379/0
+    AIRFLOW__CELERY__WORKER_CONCURRENCY: 10
+    AIRFLOW__CELERY__WORKER_PREFETCH_MULTIPLIER: 1
+    AIRFLOW__CELERY__WORKER_ENABLE_REMOTE_CONTROL: 'true'
+    AIRFLOW__CELERY__TASK_ACKS_LATE: 'true'
+    AIRFLOW__CELERY__TASK_REJECT_ON_WORKER_LOST: 'false'
+    AIRFLOW__CELERY__TASK_TRACK_STARTED: 'true'
+    AIRFLOW__CELERY__OPERATION_TIMEOUT: 600
+    AIRFLOW__CELERY__WORKER_LOST_WAIT_TIME: 60
+    AIRFLOW__CELERY__BEAT_MAX_LOOP_INTERVAL: 30
+    AIRFLOW__CELERY__RESULT_BACKEND_POOL_SIZE: 2
+    AIRFLOW__CELERY__RESULT_BACKEND_MAX_OVERFLOW: 5
+    AIRFLOW__CELERY__RESULT_BACKEND_POOL_RECYCLE: 1800
+    AIRFLOW__CELERY__RESULT_BACKEND_POOL_TIMEOUT: 30
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: '/opt/airflow/custom_passwords.json'
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: 'Asia/Tbilisi'
+    AIRFLOW__WEBSERVER__AUTO_REFRESH: 'true'
+    AIRFLOW__WEBSERVER__AUTO_REFRESH_INTERVAL: '30'
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver-dev:8080/execution/'
+    AIRFLOW__API_AUTH__JWT_SECRET: 'your-secret-key-here'
+    AIRFLOW_WEBSERVER_HOST: ${AIRFLOW_WEBSERVER_HOST}
+    AIRFLOW_WEBSERVER_PORT: ${AIRFLOW_WEBSERVER_PORT}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY}
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+    AIRFLOW_UID: ${AIRFLOW_UID}
+    AIRFLOW_GID: ${AIRFLOW_GID}
+    AIRFLOW_CONFIG: /opt/airflow/config/airflow.cfg
+    CLICKHOUSE_HOST: ${CLICKHOUSE_HOST}
+    CLICKHOUSE_PORT: ${CLICKHOUSE_PORT}
+    CLICKHOUSE_NATIVE_PORT: ${CLICKHOUSE_NATIVE_PORT}
+    CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE}
+    CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./config:/opt/airflow/config
+    - ./plugins:/opt/airflow/plugins
+
+    # PCAP Directories
+    - ${PCAP_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_pcap
+    - ${PCAP_MISTAKE_DIR}:/opt/airflow/mistake_dev_pcap
+    - ${PCAP_PROCESSED_DATA_DIR}:/opt/airflow/processed_data_dev_pcap
+    - ${PCAP_BACKUP_DIR}:/opt/airflow/backup_dev_pcap
+    
+    # PCMD KTS Directories
+    - ${PCMD_KTS_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_pcmd_kts
+    - ${PCMD_KTS_PROCESSED_DIR}:/opt/airflow/processed_data_dev_pcmd_kts
+    - ${PCMD_KTS_MISTAKE_DIR}:/opt/airflow/mistake_dev_pcmd_kts
+    - ${PCMD_KTS_BACKUP_DIR}:/opt/airflow/backup_dev_pcmd_kts
+    
+    # PCMD TBLS Directories
+    - ${PCMD_TBLS_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_pcmd_tbls
+    - ${PCMD_TBLS_PROCESSED_DIR}:/opt/airflow/processed_data_dev_pcmd_tbls
+    - ${PCMD_TBLS_MISTAKE_DIR}:/opt/airflow/mistake_dev_pcmd_tbls
+    - ${PCMD_TBLS_BACKUP_DIR}:/opt/airflow/backup_dev_pcmd_tbls
+    
+    # Nokia SGSN Directories
+    - ${SGSN_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_sgsn
+    - ${SGSN_PROCESSED_DIR}:/opt/airflow/processed_data_dev_sgsn
+    - ${SGSN_MISTAKE_DIR}:/opt/airflow/mistake_dev_sgsn
+    - ${SGSN_BACKUP_DIR}:/opt/airflow/backup_dev_sgsn
+    
+    # Ericsson AIR Directories
+    - ${AIR_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_air
+    - ${AIR_PROCESSED_DIR}:/opt/airflow/processed_data_dev_air
+    - ${AIR_MISTAKE_DIR}:/opt/airflow/mistake_dev_air
+    - ${AIR_BACKUP_DIR}:/opt/airflow/backup_dev_air
+    
+    # Ericsson CCN_OCC Directories
+    - ${CCN_OCC_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_ccn_occ
+    - ${CCN_OCC_PROCESSED_DIR}:/opt/airflow/processed_data_dev_ccn_occ
+    - ${CCN_OCC_MISTAKE_DIR}:/opt/airflow/mistake_dev_ccn_occ
+    - ${CCN_OCC_BACKUP_DIR}:/opt/airflow/backup_dev_ccn_occ
+    
+    # PGW/SGW JSONL Conversion Directories
+    - ${PGW_SGW_JSONL_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_pgw_sgw_jsonl
+    - ${PGW_SGW_JSONL_PROCESSED_DIR}:/opt/airflow/processed_data_dev_pgw_sgw_jsonl
+    - ${PGW_SGW_JSONL_MISTAKE_DIR}:/opt/airflow/mistake_dev_pgw_sgw_jsonl
+    - ${PGW_SGW_JSONL_BACKUP_DIR}:/opt/airflow/backup_dev_pgw_sgw_jsonl
+    
+    # PGW/SGW CSV Conversion Directories
+    - ${PGW_SGW_CSV_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_pgw_sgw_csv
+    - ${PGW_SGW_CSV_PROCESSED_DIR}:/opt/airflow/processed_data_dev_pgw_sgw_csv
+    - ${PGW_SGW_CSV_MISTAKE_DIR}:/opt/airflow/mistake_dev_pgw_sgw_csv
+    - ${PGW_SGW_CSV_BACKUP_DIR}:/opt/airflow/backup_dev_pgw_sgw_csv
+    
+    # Ericsson SDP Directories
+    - ${SDP_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_sdp
+    - ${SDP_PROCESSED_DIR}:/opt/airflow/processed_data_dev_sdp
+    - ${SDP_MISTAKE_DIR}:/opt/airflow/mistake_dev_sdp
+    - ${SDP_BACKUP_DIR}:/opt/airflow/backup_dev_sdp
+    
+    # DNS KTS Directories
+    - ${DNS_KTS_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_dns_kts
+    - ${DNS_KTS_PROCESSED_DIR}:/opt/airflow/processed_data_dev_dns_kts
+    - ${DNS_KTS_MISTAKE_DIR}:/opt/airflow/mistake_dev_dns_kts
+    - ${DNS_KTS_BACKUP_DIR}:/opt/airflow/backup_dev_dns_kts
+    
+    # DNS TBLS Directories
+    - ${DNS_TBLS_DOWNLOADS_DIR}:/opt/airflow/sftp_downloads_dev_dns_tbls
+    - ${DNS_TBLS_PROCESSED_DIR}:/opt/airflow/processed_data_dev_dns_tbls
+    - ${DNS_TBLS_MISTAKE_DIR}:/opt/airflow/mistake_dev_dns_tbls
+    - ${DNS_TBLS_BACKUP_DIR}:/opt/airflow/backup_dev_dns_tbls
+    - ./config/simple_auth_manager_passwords.json:/opt/airflow/custom_passwords.json
+  depends_on:
+    &airflow-common-depends-on
+    redis-dev:
+      condition: service_healthy
+    # postgres:
+    #   condition: service_healthy
+
+services:
+  redis-dev:
+    # Redis is limited to 7.2-bookworm due to licencing change
+    # https://redis.io/blog/redis-adopts-dual-source-available-licensing/
+    image: redis:7.2-bookworm
+    ports:
+      - "6380:6379"
+    expose:
+      - 6379
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 30s
+      retries: 50
+      start_period: 30s
+    restart: always
+
+  airflow-apiserver-dev:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "8081:8080"
+    # TODO: Configuration Exposure
+    # This section exposes Airflow configuration in the API server
+    # To hide configuration again, remove the environment section below
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW__API__EXPOSE_CONFIG: 'true'  # Expose configuration in API server
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init-dev:
+        condition: service_completed_successfully
+    # extra_hosts removed since all services are on the same machine
+
+  airflow-dag-processor-dev:
+    <<: *airflow-common
+    user: "50000:0"
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init-dev:
+        condition: service_completed_successfully
+
+  airflow-scheduler-dev:
+    <<: *airflow-common
+    command: scheduler
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW__SCHEDULER__SCHEDULER_HEARTBEAT_SEC: 5
+      AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: 10
+      AIRFLOW__SCHEDULER__DAG_FILE_PROCESSOR_TIMEOUT: 600
+      AIRFLOW__SCHEDULER__SCHEDULER_HEALTH_CHECK_THRESHOLD: 30
+      AIRFLOW__SCHEDULER__MAX_THREADS: 8
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: 4
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: 30
+      AIRFLOW__SCHEDULER__ORPHANED_TASKS_CHECK_INTERVAL: 300
+      AIRFLOW__SCHEDULER__CATCHUP_BY_DEFAULT: 'false'
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init-dev:
+        condition: service_completed_successfully
+
+  airflow-worker-dev:
+    <<: *airflow-common
+    command: celery worker
+    healthcheck:
+      # yamllint disable rule:line-length
+      test:
+        - "CMD-SHELL"
+        - 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    environment:
+      <<: *airflow-common-env
+      # Required to handle warm shutdown of the celery workers properly
+      # See https://airflow.apache.org/docs/docker-stack/entrypoint.html#signal-propagation
+      DUMB_INIT_SETSID: "0"
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_SCHEMA: ${POSTGRES_SCHEMA}
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-apiserver-dev:
+        condition: service_healthy
+      airflow-init-dev:
+        condition: service_completed_successfully
+
+  airflow-triggerer-dev:
+    <<: *airflow-common
+    user: "50000:0"
+    command: triggerer
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init-dev:
+        condition: service_completed_successfully
+
+  airflow-init-dev:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    # yamllint disable rule:line-length
+    command:
+      - -c
+      - |
+        if [[ -z "${AIRFLOW_UID}" ]]; then
+          echo
+          echo -e "\033[1;33mWARNING!!!: AIRFLOW_UID not set!\e[0m"
+          echo "If you are on Linux, you SHOULD follow the instructions below to set "
+          echo "AIRFLOW_UID environment variable, otherwise files will be owned by root."
+          echo "For other operating systems you can get rid of the warning with manually created .env file:"
+          echo "    See: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html#setting-the-right-airflow-user"
+          echo
+        fi
+        one_meg=1048576
+        mem_available=$$(($$(getconf _PHYS_PAGES) * $$(getconf PAGE_SIZE) / one_meg))
+        cpus_available=$$(grep -cE 'cpu[0-9]+' /proc/stat)
+        disk_available=$$(df / | tail -1 | awk '{print $$4}')
+        warning_resources="false"
+        if (( mem_available < 4000 )) ; then
+          echo
+          echo -e "\033[1;33mWARNING!!!: Not enough memory available for Docker.\e[0m"
+          echo "At least 4GB of memory required. You have $$(numfmt --to iec $$((mem_available * one_meg)))"
+          echo
+          warning_resources="true"
+        fi
+        if (( cpus_available < 2 )); then
+          echo
+          echo -e "\033[1;33mWARNING!!!: Not enough CPUS available for Docker.\e[0m"
+          echo "At least 2 CPUs recommended. You have $${cpus_available}"
+          echo
+          warning_resources="true"
+        fi
+        if (( disk_available < one_meg * 10 )); then
+          echo
+          echo -e "\033[1;33mWARNING!!!: Not enough Disk space available for Docker.\e[0m"
+          echo "At least 10 GBs recommended. You have $$(numfmt --to iec $$((disk_available * 1024 )))"
+          echo
+          warning_resources="true"
+        fi
+        if [[ $${warning_resources} == "true" ]]; then
+          echo
+          echo -e "\033[1;33mWARNING!!!: You have not enough resources to run Airflow (see above)!\e[0m"
+          echo "Please follow the instructions to increase amount of resources available:"
+          echo "   https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html#before-you-begin"
+          echo
+        fi
+        mkdir -p /sources/logs /sources/dags /sources/plugins
+        chown -R "${AIRFLOW_UID}:0" /sources/{logs,dags,plugins}
+        
+        # Initialize Airflow database
+        /entrypoint airflow db init
+        
+        # Create SFTP connections
+        echo "Creating SFTP connections..."
+        airflow connections delete sftp_1 2>/dev/null || true
+        airflow connections delete sftp_pcmd_kts 2>/dev/null || true  
+        airflow connections delete sftp_pcmd_tbls 2>/dev/null || true
+        
+        airflow connections add 'sftp_1' \
+          --conn-type 'sftp' \
+          --conn-host '172.30.128.20' \
+          --conn-login 'Tech_Airflow' \
+          --conn-password 'z2(FPara9G69' \
+          --conn-port 22
+          
+        airflow connections add 'sftp_pcmd_kts' \
+          --conn-type 'sftp' \
+          --conn-host '172.29.36.228' \
+          --conn-login 'tech_pcmd' \
+          --conn-password 'MvEqTFceNp94zAY5jXnh6g' \
+          --conn-port 22
+          
+        airflow connections add 'sftp_pcmd_tbls' \
+          --conn-type 'sftp' \
+          --conn-host '172.28.37.36' \
+          --conn-login 'tech_pcmd' \
+          --conn-password 'MvEqTFceNp94zAY5jXnh6g' \
+          --conn-port 22
+          
+        echo "SFTP connections created successfully!"
+        exec /entrypoint airflow version
+    # yamllint enable rule:line-length
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: 'true'
+      _PIP_ADDITIONAL_REQUIREMENTS: ''
+    user: "0:0"
+    volumes:
+      - ${AIRFLOW_PROJ_DIR:-.}:/sources
+
+  airflow-cli-dev:
+    <<: *airflow-common
+    profiles:
+      - debug
+    environment:
+      <<: *airflow-common-env
+      CONNECTION_CHECK_MAX_COUNT: "0"
+    # Workaround for entrypoint issue. See: https://github.com/apache/airflow/issues/16252
+    command:
+      - bash
+      - -c
+      - airflow
+
+  # You can enable flower by adding "--profile flower" option e.g. docker-compose --profile flower up
+  # or by explicitly targeted on the command line e.g. docker-compose up flower.
+  # See: https://docs.docker.com/compose/profiles/
+  flower-dev:
+    <<: *airflow-common
+    command: celery flower
+    ports:
+      - "5556:5555"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:5555/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init-dev:
+        condition: service_completed_successfully

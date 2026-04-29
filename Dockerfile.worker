@@ -1,0 +1,35 @@
+FROM apache/airflow:3.0.3
+
+USER root
+
+# Install system dependencies
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        libpq-dev \
+        curl \
+        python3-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install ClickHouse client (exact server version)
+RUN apt-get update && \
+    apt-get install -y apt-transport-https ca-certificates dirmngr && \
+    apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 3E4AD4719DDE9A38 && \
+    echo "deb https://packages.clickhouse.com/deb stable main" | tee /etc/apt/sources.list.d/clickhouse.list && \
+    apt-get update && \
+    apt-get install -y clickhouse-client=25.5.2.47 clickhouse-common-static=25.5.2.47
+
+USER airflow
+
+# Uninstall any pre-installed Airflow to avoid version conflicts
+RUN pip uninstall -y apache-airflow
+
+# Copy requirements file
+COPY requirements.txt /opt/airflow/requirements.txt
+
+# Install Python packages
+RUN pip install --no-cache-dir -r /opt/airflow/requirements.txt
+
+# The command will be overridden by docker-compose for each service
+CMD ["airflow", "version"] 

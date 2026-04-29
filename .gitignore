@@ -1,0 +1,22 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+
+# --- Airflow runtime ---
+airflow.db
+airflow.db-journal
+airflow-webserver.pid
+
+# --- Environment files (DEV/PROD included) ---
+.env*
+!.env.example
+
+# --- Logs ---
+*.log
+logs/
+
+# --- OS / IDE ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
